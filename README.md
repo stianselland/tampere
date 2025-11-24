@@ -1,8 +1,7 @@
-# Mckay's App Template
+# Hackathon Demo Project
 
 This is a full-stack app template that I use to build my own apps.
 
-To learn how to use this template with the best AI tools & workflows, check out my workshops on [Takeoff](https://JoinTakeoff.com/)!
 
 ## Tech Stack
 
@@ -45,9 +44,66 @@ NEXT_PUBLIC_STRIPE_PAYMENT_LINK_YEARLY=
 NEXT_PUBLIC_STRIPE_PAYMENT_LINK_MONTHLY=
 ```
 
-## Setup
+## Initial Setup
 
 1. Clone the repository
 2. Copy `.env.example` to `.env.local` and fill in the environment variables from above
 3. Run `npm install` to install dependencies
-4. Run `npm run dev` to run the app locally
+4. Push the database schema: `npx drizzle-kit push`
+5. (Optional) Seed the database: `npx bun db/seed`
+
+## Running the Application
+
+You'll need three terminal windows to run the complete development environment:
+
+### Terminal 1: Database (Supabase)
+```bash
+npx supabase start
+```
+This starts the local PostgreSQL database. First run may take a few minutes to download Docker images.
+
+- Database UI available at: http://127.0.0.1:54323/project/default
+
+### Terminal 2: Development Server
+```bash
+npm run dev
+```
+This starts the Next.js development server with Turbopack.
+
+- Application available at: http://localhost:3000
+
+### Terminal 3: Stripe Webhooks (Optional - only needed for payment testing)
+```bash
+# First install Stripe CLI if you haven't already
+brew install stripe/stripe-cli/stripe  # macOS
+# Or download from: https://stripe.com/docs/stripe-cli
+
+# Login to Stripe
+stripe login
+
+# Forward webhooks to your local server
+stripe listen --forward-to localhost:3000/api/stripe-webhook
+```
+This forwards Stripe webhook events to your local endpoint. Copy the webhook signing secret (starts with `whsec_`) and add it to your `.env.local` file as `STRIPE_WEBHOOK_SECRET`.
+
+## Quick Start Summary
+
+```bash
+# Terminal 1
+npx supabase start
+
+# Terminal 2
+npm run dev
+
+# Terminal 3 (optional, for payments)
+stripe listen --forward-to localhost:3000/api/stripe-webhook
+```
+
+## Admin Access
+
+To enable admin features:
+
+1. Sign up/login to create an account
+2. Get your user ID from [Clerk Dashboard](https://dashboard.clerk.com)
+3. Run: `npx tsx scripts/set-admin.ts user_YOUR_ID_HERE`
+4. Refresh the app - you'll see "Admin Panel" in the sidebar
