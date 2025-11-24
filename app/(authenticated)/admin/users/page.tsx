@@ -27,25 +27,30 @@ export default async function AdminUsersPage() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>User ID</TableHead>
+              <TableHead>Name</TableHead>
+              <TableHead>Email</TableHead>
               <TableHead>Membership</TableHead>
               <TableHead>Stripe Customer</TableHead>
               <TableHead>Created</TableHead>
-              <TableHead>Last Updated</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {users.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-center py-8 text-gray-500">
+                <TableCell colSpan={6} className="text-center py-8 text-gray-500">
                   No users found
                 </TableCell>
               </TableRow>
             ) : (
               users.map((user) => (
                 <TableRow key={user.id}>
-                  <TableCell className="font-mono text-sm">
-                    {user.userId.substring(0, 20)}...
+                  <TableCell>
+                    {user.firstName || user.lastName
+                      ? `${user.firstName || ""} ${user.lastName || ""}`.trim()
+                      : <span className="text-gray-400">-</span>}
+                  </TableCell>
+                  <TableCell className="text-sm">
+                    {user.email || <span className="text-gray-400">-</span>}
                   </TableCell>
                   <TableCell>
                     <Badge
@@ -65,11 +70,6 @@ export default async function AdminUsersPage() {
                   </TableCell>
                   <TableCell className="text-sm">
                     {formatDistanceToNow(new Date(user.createdAt), {
-                      addSuffix: true,
-                    })}
-                  </TableCell>
-                  <TableCell className="text-sm">
-                    {formatDistanceToNow(new Date(user.updatedAt), {
                       addSuffix: true,
                     })}
                   </TableCell>

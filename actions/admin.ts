@@ -4,7 +4,7 @@ import { db } from "@/db";
 import { customers } from "@/db/schema/customers";
 import { adminActions } from "@/db/schema/admin";
 import { requireAdmin } from "@/lib/auth";
-import { currentUser } from "@clerk/nextjs/server";
+import { clerkClient, currentUser } from "@clerk/nextjs/server";
 import { desc, count, eq } from "drizzle-orm";
 
 export async function logAdminAction(
@@ -43,7 +43,36 @@ export async function getAllUsers() {
     .from(customers)
     .orderBy(desc(customers.createdAt));
 
-  return users;
+  // Fetch Clerk user details for all users
+  const userIds = users.map((u) => u.userId);
+  const client = await clerkClient();
+  const clerkUsers = await client.users.getUserList({
+    userId: userIds,
+    limit: 100,
+  });
+
+  // Create a map for quick lookup
+  const clerkUserMap = new Map(
+    clerkUsers.data.map((u) => [
+      u.id,
+      {
+        firstName: u.firstName,
+        lastName: u.lastName,
+        email: u.emailAddresses[0]?.emailAddress,
+      },
+    ])
+  );
+
+  // Enrich users with Clerk data
+  return users.map((user) => {
+    const clerkData = clerkUserMap.get(user.userId);
+    return {
+      ...user,
+      firstName: clerkData?.firstName || null,
+      lastName: clerkData?.lastName || null,
+      email: clerkData?.email || null,
+    };
+  });
 }
 
 export async function getAdminStats() {
