@@ -1,6 +1,6 @@
 "use client"
 
-import { Link, Settings2, User, Users } from "lucide-react"
+import { Link, Settings2, User, Users, Shield } from "lucide-react"
 import * as React from "react"
 
 import {
@@ -23,6 +23,7 @@ export function AppSidebar({
     email: string
     avatar: string
     membership: string
+    isAdmin?: boolean
   }
 }) {
   const data = {
@@ -76,6 +77,26 @@ export function AppSidebar({
           }
         ]
       },
+      // Add admin panel link if user is admin
+      ...(userData.isAdmin ? [{
+        title: "Admin Panel",
+        url: "/admin",
+        icon: Shield,
+        items: [
+          {
+            title: "Dashboard",
+            url: "/admin"
+          },
+          {
+            title: "Users",
+            url: "/admin/users"
+          },
+          {
+            title: "Activity Log",
+            url: "/admin/activity"
+          }
+        ]
+      }] : []),
       {
         title: "Settings",
         url: "#",

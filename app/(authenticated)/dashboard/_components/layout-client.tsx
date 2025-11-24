@@ -27,6 +27,7 @@ export default function DashboardClientLayout({
     email: string
     avatar: string
     membership: string
+    isAdmin?: boolean
   }
 }) {
   const pathname = usePathname()

@@ -2,6 +2,7 @@ import { getCustomerByUserId } from "@/actions/customers"
 import { currentUser } from "@clerk/nextjs/server"
 import { redirect } from "next/navigation"
 import DashboardClientLayout from "./_components/layout-client"
+import { isAdmin } from "@/lib/auth"
 
 export default async function DashboardLayout({
   children
@@ -15,6 +16,9 @@ export default async function DashboardLayout({
   }
 
   const customer = await getCustomerByUserId(user.id)
+
+  // Check if user is admin
+  const admin = await isAdmin()
 
   // Gate dashboard access for pro members only
   // Store a message to show why they were redirected
@@ -30,7 +34,8 @@ export default async function DashboardLayout({
         : user.firstName || user.username || "User",
     email: user.emailAddresses[0]?.emailAddress || "",
     avatar: user.imageUrl,
-    membership: customer.membership
+    membership: customer.membership,
+    isAdmin: admin
   }
 
   return (
